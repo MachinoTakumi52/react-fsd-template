@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link as RouterLink } from "react-router-dom";
 import { login } from "@features/login";
-import { loginFormDefaultValues, loginFormFieldNames, loginFormSchema, type LoginFormValues } from "@pages/login-page/model/login-form-schema";
+import { isNumericPasswordInput, loginFormDefaultValues, loginFormFieldNames, loginFormSchema, type LoginFormValues } from "@pages/login-page/model/login-form-schema";
 import { useErrorNotification } from "@shared/lib/error";
 import { ControlledTextField } from "@shared/ui";
 
@@ -54,7 +54,15 @@ export const LoginPage = () => {
             <Typography>メールアドレスとパスワードを入力してください。</Typography>
             <Stack component="form" spacing={2} noValidate onSubmit={handleSubmit(handleLogin)}>
               <ControlledTextField name={loginFormFieldNames.email} control={control} label="メールアドレス" type="email" autoComplete="email" />
-              <ControlledTextField name={loginFormFieldNames.password} control={control} label="パスワード" type="password" autoComplete="current-password" />
+              <ControlledTextField
+                name={loginFormFieldNames.password}
+                control={control}
+                label="パスワード"
+                type="password"
+                autoComplete="current-password"
+                acceptValue={isNumericPasswordInput}
+                slotProps={{ htmlInput: { inputMode: "numeric" } }}
+              />
               <Button type="submit" variant="contained" size="large" disabled={!isValid || isSubmitting}>
                 {isSubmitting ? "ログイン中..." : "ログイン"}
               </Button>

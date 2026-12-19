@@ -5,18 +5,41 @@ describe("loginFormSchema", () => {
   it("正しいメールアドレスとパスワードを受け入れる", () => {
     const result = loginFormSchema.safeParse({
       email: "user@example.com",
-      password: "password",
+      password: "01234567",
     });
 
     expect(result.success).toBe(true);
+    expect(result.data?.password).toBe("01234567");
   });
 
   it("不正なメールアドレスを拒否する", () => {
     const result = loginFormSchema.safeParse({
       email: "invalid-email",
-      password: "password",
+      password: "01234567",
     });
 
     expect(result.success).toBe(false);
   });
+
+  it("空のパスワードに必須エラーを返す", () => {
+    const result = loginFormSchema.safeParse({
+      email: "user@example.com",
+      password: "",
+    });
+
+    expect(result.error?.issues).toMatchObject([
+      { path: ["password"], message: "パスワードを入力してください。" },
+    ]);
+  });
+
+  it.each(["12a3", "12-3", "12 3", "１２３", "123\n"])(
+    "半角数字以外を含むパスワード %j に形式エラーを返す",
+    (password) => {
+      const result = loginFormSchema.safeParse({ email: "user@example.com", password });
+
+      expect(result.error?.issues).toMatchObject([
+        { path: ["password"], message: "パスワードは半角数字で入力してください。" },
+      ]);
+    },
+  );
 });

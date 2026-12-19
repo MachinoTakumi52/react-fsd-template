@@ -7,7 +7,7 @@ test("ホーム画面からログインできる", async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 
   await page.getByLabel("メールアドレス").fill("user@example.com");
-  await page.getByLabel("パスワード").fill("password");
+  await page.getByLabel("パスワード").fill("01234567");
   await page.getByRole("button", { name: "ログイン" }).click();
 
   await expect(page.getByText("モックユーザーさんとしてログインしました。")).toBeVisible();
