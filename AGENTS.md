@@ -12,8 +12,8 @@
 GitHub Issue の指示書を Planner、Generator、Evaluator の共通の参照先にしてください。
 
 1. **Planner** は [`$planner` スキル](.agents/skills/planner/SKILL.md)に従い、ユーザーとの対話で目的、変更範囲、受入条件を決めます。規模の見込みと根拠を伝え、評価方法と回数の上限をユーザーと合意します。時間やクレジットの上限も合意した場合は指示書に記録します。確定した指示書を GitHub Issue に載せ、URL を共有します。
-2. **Generator** は Issue を読み、[ブランチ運用](README.md#ブランチ運用)に従って `issue-123-add-button-agent` のような作業ブランチを作成してチェックアウトします。再開時は同じブランチを使います。調査と実装を行い、アプリのコードを変更した場合は `npm run lint`、`npm run build`、`npm test` を実行します。Issue の URL、変更差分、検証結果を Evaluator に渡します。
-3. **Evaluator** は別セッションで Issue の受入条件を読み、合意した方法で評価します。条件ごとに合格・不合格・未確認とその根拠を記録し、不合格なら再現手順を Generator に返します。画面操作や結合・E2E テストは Issue で合意した範囲で行います。
+2. **Generator** は Issue を読み、[ブランチ運用](README.md#ブランチ運用)に従って `issue-123-add-button-agent` のような作業ブランチを作成してチェックアウトします。再開時は同じブランチを使います。調査と実装を行い、アプリのコードを変更した場合は `npm run lint`、`npm run build`、`npm test` を実行します。作業ブランチ、評価対象のコミット、変更の要点、検証結果、未確認事項を元の Issue にコメントし、Evaluator に Issue の URL を渡します。
+3. **Evaluator** は別セッションで Issue の受入条件と引き継ぎコメントを読み、対象コミットを合意した方法で評価します。同じ Issue に条件ごとの合格・不合格・未確認とその根拠をコメントし、不合格なら再現手順を添えます。画面操作や結合・E2E テストは Issue で合意した範囲で行います。
 4. **Generator** は必要な検証と受入条件がすべて合格したら、[PR テンプレート](.github/pull_request_template.md)に沿って元の Issue に紐づくドラフト PR を作成します。最終レビューとマージは人が行います。
 
 開発の起点や PR のマージ先が指定されている場合は、その指定を優先してください。
