@@ -6,9 +6,9 @@ FSDについてと開発規約については[このリンク](https://github.co
 
 ## エージェントを使った開発の流れ
 
-1. [指示テンプレート](TASK_TEMPLATE.md)に沿って Codex に依頼する。Codex は [AGENTS.md](AGENTS.md) に沿って実装・検証する。
-2. 実装と検証が完了したら、Codex が作成したドラフト PR の差分と検証結果を確認し、マージする。
-3. 検証を続けられない場合は、Codex が起票した Issue を GitHub の通知やチャットで共有されたリンクから確認する。
+1. Codex の [`$planner` スキル](.agents/skills/planner/SKILL.md)で依頼の内容と評価方法を相談する。合意した指示書は GitHub Issue に載る。
+2. Generator と Evaluator は [AGENTS.md](AGENTS.md) に沿って実装と評価を行う。合格後に作成されたドラフト PR の差分と検証結果を人が確認し、マージする。
+3. 作業が止まった場合は、元の Issue のコメントを確認し、続行するかを判断する。
 
 ### ブランチ運用
 
