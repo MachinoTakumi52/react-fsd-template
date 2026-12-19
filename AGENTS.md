@@ -6,6 +6,7 @@
 
 - npm コマンドは `react-fsd-template/` で実行してください。スクリプトの定義は [package.json](react-fsd-template/package.json) を参照してください。
 - ファイルの配置や import を変更するときは、[フロントエンド開発規約](react-fsd-template/README.md) を参照してください。
+- 仕様書や設計書は [`docs/design/`](docs/design/README.md) に配置しています。
 
 ## 作業フロー
 
