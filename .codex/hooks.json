@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/evaluator.mjs\" hook",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
