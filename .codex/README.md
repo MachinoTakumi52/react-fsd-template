@@ -4,7 +4,7 @@ Codex CLI に ChatGPT アカウントで、GitHub CLI (`gh`) に対象リポジ�
 
 Planner は読み取り専用で確認できるタスクについて、Issue の指示書と引き継ぎを Codex に渡し、判定を同じ Issue に投稿することにユーザーが合意したら、指示書の項目を `- ローカル Evaluator の自動起動: 有効` にします。初回評価は1回とし、`修正後の再評価の上限` は半角数字で記入します。
 
-Generator は対象の変更をコミットします。変更の要点、検証結果、未確認事項を機密情報を含まない Markdown ファイルにまとめ、ローカル Codex CLI からリポジトリのルートで次を実行します。
+Generator はユーザーが Issue の指示書を確認し、本文に `- 指示書の承認: 承認済み` が記録されたら着手します。対象の変更をコミットし、変更の要点、検証結果、未確認事項を機密情報を含まない Markdown ファイルにまとめ、ローカル Codex CLI からリポジトリのルートで次を実行します。
 
 ```sh
 node .codex/evaluator.mjs handoff 123 origin/main /tmp/evaluator-handoff.md

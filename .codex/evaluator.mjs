@@ -42,6 +42,10 @@ function addComment(path, body) {
 function evaluationLimit(task) {
   if (task.state !== 'open' || task.pull_request) throw new Error('評価対象は進行中の Issue にしてください')
   const body = task.body ?? ''
+  const approvals = [...body.matchAll(/^- 指示書の承認: (.+)$/gm)]
+  if (approvals.length !== 1 || approvals[0][1].trim() !== '承認済み') {
+    throw new Error('Issue の指示書をユーザーが承認してから引き継いでください')
+  }
   const optIn = [...body.matchAll(/^- ローカル Evaluator の自動起動: (.+)$/gm)]
   const initial = [...body.matchAll(/^- 初回評価の回数: (\d+)\r?$/gm)]
   const retries = [...body.matchAll(/^- 修正後の再評価の上限: (\d+)\r?$/gm)]
