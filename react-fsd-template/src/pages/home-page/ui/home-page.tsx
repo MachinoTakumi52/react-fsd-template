@@ -10,7 +10,6 @@ export const HomePage = () => {
         <Link to="/about">
           <Button>Open About</Button>
         </Link>
-        <Link to="/form-validation">Open Form Validation Example</Link>
         <Link to="/login">
           <Button>Login</Button>
         </Link>
