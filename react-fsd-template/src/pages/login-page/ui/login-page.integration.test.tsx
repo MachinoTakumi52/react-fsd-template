@@ -54,6 +54,9 @@ describe("LoginPage", () => {
 
     await user.paste("56a- ７");
     expect(password).toHaveValue("0123");
+
+    await user.paste("56\n78");
+    expect(password).toHaveValue("0123");
     expect(mock.history.post).toHaveLength(0);
   });
 

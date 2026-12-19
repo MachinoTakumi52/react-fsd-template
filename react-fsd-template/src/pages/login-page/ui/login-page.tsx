@@ -61,6 +61,11 @@ export const LoginPage = () => {
                 type="password"
                 autoComplete="current-password"
                 acceptValue={isNumericPasswordInput}
+                onPaste={(event) => {
+                  if (!isNumericPasswordInput(event.clipboardData.getData("text/plain"))) {
+                    event.preventDefault();
+                  }
+                }}
                 slotProps={{ htmlInput: { inputMode: "numeric" } }}
               />
               <Button type="submit" variant="contained" size="large" disabled={!isValid || isSubmitting}>
