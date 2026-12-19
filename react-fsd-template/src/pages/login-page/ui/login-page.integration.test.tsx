@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AxiosMockAdapter from "axios-mock-adapter";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { registerLoginMock } from "@features/login/api/login.mock";
 import { ERROR_MESSAGES } from "@shared/lib/error";
@@ -21,14 +21,17 @@ describe("LoginPage", () => {
     mock.restore();
   });
 
-  const renderLoginPage = () =>
+  const renderLoginPage = () => {
+    const onLoginSuccess = vi.fn();
     render(
       <ErrorNotificationProvider>
         <MemoryRouter>
-          <LoginPage />
+          <LoginPage onLoginSuccess={onLoginSuccess} />
         </MemoryRouter>
       </ErrorNotificationProvider>,
     );
+    return onLoginSuccess;
+  };
 
   it("半角数字の入力と貼り付けを受け付けて先頭のゼロを保持する", async () => {
     const user = userEvent.setup();
@@ -88,25 +91,26 @@ describe("LoginPage", () => {
     expect(screen.getByRole("button", { name: "ログイン" })).toBeDisabled();
   });
 
-  it("正しい認証情報でログイン結果を表示する", async () => {
+  it("正しい認証情報でログイン成功を通知する", async () => {
     const user = userEvent.setup();
-    renderLoginPage();
+    const onLoginSuccess = renderLoginPage();
 
     await user.type(screen.getByLabelText("メールアドレス"), "user@example.com");
     await user.type(screen.getByLabelText("パスワード"), "01234567");
     await user.click(screen.getByRole("button", { name: "ログイン" }));
 
-    expect(await screen.findByText("モックユーザーさんとしてログインしました。")).toBeInTheDocument();
+    await waitFor(() => expect(onLoginSuccess).toHaveBeenCalledOnce());
   });
 
   it("認証に失敗すると共通エラーを表示する", async () => {
     const user = userEvent.setup();
-    renderLoginPage();
+    const onLoginSuccess = renderLoginPage();
 
     await user.type(screen.getByLabelText("メールアドレス"), "other@example.com");
     await user.type(screen.getByLabelText("パスワード"), "99999999");
     await user.click(screen.getByRole("button", { name: "ログイン" }));
 
     expect(await screen.findByText(ERROR_MESSAGES.unauthorized)).toBeInTheDocument();
+    expect(onLoginSuccess).not.toHaveBeenCalled();
   });
 });

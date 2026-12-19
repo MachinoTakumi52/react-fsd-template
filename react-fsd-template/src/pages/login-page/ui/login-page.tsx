@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Box, Button, Container, createTheme, Link, Stack, ThemeProvider, Typography } from "@mui/material";
-import { useState } from "react";
+import { Box, Button, Container, createTheme, Link, Stack, ThemeProvider, Typography } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { Link as RouterLink } from "react-router-dom";
 import { login } from "@features/login";
@@ -18,8 +17,11 @@ const loginTheme = createTheme({
   },
 });
 
-export const LoginPage = () => {
-  const [loggedInUserName, setLoggedInUserName] = useState<string>();
+type LoginPageProps = {
+  onLoginSuccess: () => void;
+};
+
+export const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
   const { notifyError } = useErrorNotification();
   const {
     control,
@@ -32,15 +34,14 @@ export const LoginPage = () => {
   });
 
   const handleLogin = async (values: LoginFormValues) => {
-    setLoggedInUserName(undefined);
-
     try {
-      // FeatureのPublic APIを経由してログインAPIを呼び出す。
-      const user = await login(values);
-      setLoggedInUserName(user.name);
+      await login(values);
     } catch (error) {
       notifyError(error);
+      return;
     }
+
+    onLoginSuccess();
   };
 
   return (
@@ -72,7 +73,6 @@ export const LoginPage = () => {
                 {isSubmitting ? "ログイン中..." : "ログイン"}
               </Button>
             </Stack>
-            {loggedInUserName && <Alert severity="success">{loggedInUserName}さんとしてログインしました。</Alert>}
             <Link component={RouterLink} to="/" color="inherit">
               ホームへ戻る
             </Link>
