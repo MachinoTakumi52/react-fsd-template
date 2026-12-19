@@ -10,7 +10,7 @@ export const registerLoginMock = (mock: AxiosMockAdapter) => {
   mock.onPost(LOGIN_API_PATH).reply((config) => {
     const input = JSON.parse(config.data as string) as LoginRequest;
 
-    if (input.email === "user@example.com" && input.password === "password") {
+    if (input.email === "user@example.com" && input.password === "01234567") {
       return [200, MOCK_LOGIN_USER];
     }
 

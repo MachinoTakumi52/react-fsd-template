@@ -797,7 +797,7 @@ import { login } from "@features/login";
 const handleLogin = async () => {
   const user = await login({
     email: "user@example.com",
-    password: "password",
+    password: "01234567",
   });
 
   return user;
@@ -818,7 +818,7 @@ npm run dev
 
 ```text
 メールアドレス: user@example.com
-パスワード: password
+パスワード: 01234567
 ```
 
 上記以外の値では401レスポンスを返すため、共通エラー通知も確認できる。
