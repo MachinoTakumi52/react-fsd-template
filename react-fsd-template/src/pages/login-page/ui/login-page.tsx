@@ -37,7 +37,7 @@ export const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
     try {
       await login(values);
     } catch (error) {
-      notifyError(error);
+      notifyError(error, "en");
       return;
     }
 
@@ -52,13 +52,13 @@ export const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
             <Typography component="h1" variant="h2">
               Login
             </Typography>
-            <Typography>メールアドレスとパスワードを入力してください。</Typography>
+            <Typography>Enter your email address and password.</Typography>
             <Stack component="form" spacing={2} noValidate onSubmit={handleSubmit(handleLogin)}>
-              <ControlledTextField name={loginFormFieldNames.email} control={control} label="メールアドレス" type="email" autoComplete="email" />
+              <ControlledTextField name={loginFormFieldNames.email} control={control} label="Email address" type="email" autoComplete="email" />
               <ControlledTextField
                 name={loginFormFieldNames.password}
                 control={control}
-                label="パスワード"
+                label="Password"
                 type="password"
                 autoComplete="current-password"
                 acceptValue={isNumericPasswordInput}
@@ -70,11 +70,11 @@ export const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
                 slotProps={{ htmlInput: { inputMode: "numeric" } }}
               />
               <Button type="submit" variant="contained" size="large" disabled={!isValid || isSubmitting}>
-                {isSubmitting ? "ログイン中..." : "ログイン"}
+                {isSubmitting ? "Logging in..." : "Login"}
               </Button>
             </Stack>
             <Link component={RouterLink} to="/" color="inherit">
-              ホームへ戻る
+              Back to home
             </Link>
           </Stack>
         </Container>

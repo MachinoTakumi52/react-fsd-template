@@ -1,7 +1,8 @@
 import { createContext, useContext } from "react";
+import type { ErrorMessageLocale } from "./error-message";
 
 type ErrorNotificationContextValue = {
-  notifyError: (error: unknown) => void;
+  notifyError: (error: unknown, locale?: ErrorMessageLocale) => void;
 };
 
 export const ErrorNotificationContext = createContext<ErrorNotificationContextValue | null>(null);

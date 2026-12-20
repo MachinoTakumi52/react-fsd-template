@@ -1,6 +1,6 @@
 import { Alert, Snackbar } from "@mui/material";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { ErrorNotificationContext, getErrorMessage } from "@shared/lib/error";
+import { ErrorNotificationContext, getErrorMessage, type ErrorMessageLocale } from "@shared/lib/error";
 
 type ErrorNotificationProviderProps = {
   children: ReactNode;
@@ -9,8 +9,8 @@ type ErrorNotificationProviderProps = {
 export const ErrorNotificationProvider = ({ children }: ErrorNotificationProviderProps) => {
   const [message, setMessage] = useState<string | null>(null);
 
-  const notifyError = useCallback((error: unknown) => {
-    setMessage(getErrorMessage(error));
+  const notifyError = useCallback((error: unknown, locale?: ErrorMessageLocale) => {
+    setMessage(getErrorMessage(error, locale));
   }, []);
 
   const contextValue = useMemo(() => ({ notifyError }), [notifyError]);

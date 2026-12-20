@@ -6,9 +6,9 @@ test("ホームからログインすると Form Validation に遷移し、再読
   await page.getByRole("button", { name: "Login" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
-  await page.getByLabel("メールアドレス").fill("user@example.com");
-  await page.getByLabel("パスワード").fill("01234567");
-  await page.getByRole("button", { name: "ログイン" }).click();
+  await page.getByLabel("Email address").fill("user@example.com");
+  await page.getByLabel("Password").fill("01234567");
+  await page.getByRole("button", { name: "Login" }).click();
 
   await expect(page).toHaveURL("/form-validation");
   await expect(page.getByRole("heading", { name: "Form Validation", exact: true })).toBeVisible();
@@ -19,14 +19,14 @@ test("ホームからログインすると Form Validation に遷移し、再読
   await expect(page.getByRole("heading", { name: "Login", exact: true })).toBeVisible();
 });
 
-test("ログインに失敗するとログイン画面に留まり、共通エラーを表示する", async ({ page }) => {
+test("ログインに失敗するとログイン画面に留まり、英語のエラーを表示する", async ({ page }) => {
   await page.goto("/login");
 
-  await page.getByLabel("メールアドレス").fill("other@example.com");
-  await page.getByLabel("パスワード").fill("99999999");
-  await page.getByRole("button", { name: "ログイン" }).click();
+  await page.getByLabel("Email address").fill("other@example.com");
+  await page.getByLabel("Password").fill("99999999");
+  await page.getByRole("button", { name: "Login" }).click();
 
-  await expect(page.getByText("セッションの有効期限が切れました。再度ログインしてください。")).toBeVisible();
+  await expect(page.getByText("Your session has expired. Please log in again.")).toBeVisible();
   await expect(page).toHaveURL("/login");
 });
 
