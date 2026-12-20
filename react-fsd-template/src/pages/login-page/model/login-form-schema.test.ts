@@ -28,7 +28,7 @@ describe("loginFormSchema", () => {
     });
 
     expect(result.error?.issues).toMatchObject([
-      { path: ["password"], message: "パスワードを入力してください。" },
+      { path: ["password"], message: "Enter your password." },
     ]);
   });
 
@@ -38,7 +38,7 @@ describe("loginFormSchema", () => {
       const result = loginFormSchema.safeParse({ email: "user@example.com", password });
 
       expect(result.error?.issues).toMatchObject([
-        { path: ["password"], message: "パスワードは半角数字で入力してください。" },
+        { path: ["password"], message: "Use only digits (0–9) in your password." },
       ]);
     },
   );

@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import AxiosMockAdapter from "axios-mock-adapter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
+import { LOGIN_API_PATH } from "@features/login/api/login";
 import { registerLoginMock } from "@features/login/api/login.mock";
-import { ERROR_MESSAGES } from "@shared/lib/error";
 import { apiClient } from "@shared/api";
 import { ErrorNotificationProvider } from "@shared/ui";
 import { LoginPage } from "./login-page";
@@ -36,7 +36,7 @@ describe("LoginPage", () => {
   it("半角数字の入力と貼り付けを受け付けて先頭のゼロを保持する", async () => {
     const user = userEvent.setup();
     renderLoginPage();
-    const password = screen.getByLabelText("パスワード");
+    const password = screen.getByLabelText("Password");
 
     await user.type(password, "0123");
     expect(password).toHaveValue("0123");
@@ -49,7 +49,7 @@ describe("LoginPage", () => {
   it("半角数字以外の入力や貼り付けを拒否して直前の値を保持する", async () => {
     const user = userEvent.setup();
     renderLoginPage();
-    const password = screen.getByLabelText("パスワード");
+    const password = screen.getByLabelText("Password");
     await user.type(password, "0123");
 
     await user.type(password, "a- ４");
@@ -66,15 +66,15 @@ describe("LoginPage", () => {
   it("パスワードを消去すると必須エラーを表示して送信できない", async () => {
     const user = userEvent.setup();
     renderLoginPage();
-    const password = screen.getByLabelText("パスワード");
-    const loginButton = screen.getByRole("button", { name: "ログイン" });
+    const password = screen.getByLabelText("Password");
+    const loginButton = screen.getByRole("button", { name: "Login" });
 
-    await user.type(screen.getByLabelText("メールアドレス"), "user@example.com");
+    await user.type(screen.getByLabelText("Email address"), "user@example.com");
     await user.type(password, "0123");
     expect(loginButton).toBeEnabled();
 
     await user.clear(password);
-    expect(screen.getByText("パスワードを入力してください。")).toBeInTheDocument();
+    expect(screen.getByText("Enter your password.")).toBeInTheDocument();
     expect(loginButton).toBeDisabled();
     await user.keyboard("{Enter}");
     expect(mock.history.post).toHaveLength(0);
@@ -84,33 +84,43 @@ describe("LoginPage", () => {
     const user = userEvent.setup();
     renderLoginPage();
 
-    await user.type(screen.getByLabelText("メールアドレス"), "invalid-email");
-    await user.type(screen.getByLabelText("パスワード"), "01234567");
+    await user.type(screen.getByLabelText("Email address"), "invalid-email");
+    await user.type(screen.getByLabelText("Password"), "01234567");
 
-    expect(screen.getByText("正しいメールアドレスを入力してください。")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ログイン" })).toBeDisabled();
+    expect(screen.getByText("Enter a valid email address.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Login" })).toBeDisabled();
   });
 
   it("正しい認証情報でログイン成功を通知する", async () => {
     const user = userEvent.setup();
     const onLoginSuccess = renderLoginPage();
 
-    await user.type(screen.getByLabelText("メールアドレス"), "user@example.com");
-    await user.type(screen.getByLabelText("パスワード"), "01234567");
-    await user.click(screen.getByRole("button", { name: "ログイン" }));
+    await user.type(screen.getByLabelText("Email address"), "user@example.com");
+    await user.type(screen.getByLabelText("Password"), "01234567");
+    await user.click(screen.getByRole("button", { name: "Login" }));
 
     await waitFor(() => expect(onLoginSuccess).toHaveBeenCalledOnce());
   });
 
-  it("認証に失敗すると共通エラーを表示する", async () => {
+  it("認証に失敗すると英語のエラーを表示する", async () => {
+    let resolveResponse!: (response: [number]) => void;
+    const response = new Promise<[number]>((resolve) => {
+      resolveResponse = resolve;
+    });
+    mock.resetHandlers();
+    mock.onPost(LOGIN_API_PATH).replyOnce(() => response);
     const user = userEvent.setup();
     const onLoginSuccess = renderLoginPage();
 
-    await user.type(screen.getByLabelText("メールアドレス"), "other@example.com");
-    await user.type(screen.getByLabelText("パスワード"), "99999999");
-    await user.click(screen.getByRole("button", { name: "ログイン" }));
+    expect(screen.getByText("Enter your email address and password.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
+    await user.type(screen.getByLabelText("Email address"), "other@example.com");
+    await user.type(screen.getByLabelText("Password"), "99999999");
+    await user.click(screen.getByRole("button", { name: "Login" }));
 
-    expect(await screen.findByText(ERROR_MESSAGES.unauthorized)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Logging in..." })).toBeDisabled();
+    resolveResponse([401]);
+    expect(await screen.findByText("Your session has expired. Please log in again.")).toBeInTheDocument();
     expect(onLoginSuccess).not.toHaveBeenCalled();
   });
 });

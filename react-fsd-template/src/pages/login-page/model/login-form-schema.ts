@@ -4,10 +4,10 @@ export const isNumericPasswordInput = (value: string) => !/[^0-9]/.test(value);
 
 /** ログインフォームの入力ルール */
 export const loginFormSchema = z.object({
-  email: z.email("正しいメールアドレスを入力してください。"),
+  email: z.email("Enter a valid email address."),
   password: z.string()
-    .min(1, "パスワードを入力してください。")
-    .refine(isNumericPasswordInput, "パスワードは半角数字で入力してください。"),
+    .min(1, "Enter your password.")
+    .refine(isNumericPasswordInput, "Use only digits (0–9) in your password."),
 });
 
 // フィールド名をスキーマから生成し、文字列のベタ書きを防ぐ。

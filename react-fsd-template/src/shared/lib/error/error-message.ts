@@ -14,34 +14,52 @@ export const ERROR_MESSAGES = {
   unexpected: "予期しないエラーが発生しました。",
 } as const;
 
+const englishErrorMessages = {
+  badRequest: "Check the information you entered.",
+  unauthorized: "Your session has expired. Please log in again.",
+  forbidden: "You do not have permission to perform this action.",
+  notFound: "The requested data was not found.",
+  conflict: "The data has changed. Check the latest version.",
+  validation: "Check the information you entered.",
+  timeout: "The request timed out. Please try again later.",
+  rateLimit: "There are too many requests. Please try again later.",
+  network: "Could not connect to the server. Check your connection.",
+  server: "A server error occurred. Please try again later.",
+  unexpected: "An unexpected error occurred.",
+} satisfies Record<keyof typeof ERROR_MESSAGES, string>;
+
+export type ErrorMessageLocale = "ja" | "en";
+
 // HTTPステータスやAxiosのエラーコードを、画面へ表示する共通メッセージに変換する。
-export const getErrorMessage = (error: unknown): string => {
+export const getErrorMessage = (error: unknown, locale: ErrorMessageLocale = "ja"): string => {
+  const messages = locale === "en" ? englishErrorMessages : ERROR_MESSAGES;
+
   if (!(error instanceof ApiError)) {
-    return ERROR_MESSAGES.unexpected;
+    return messages.unexpected;
   }
 
   if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
-    return ERROR_MESSAGES.timeout;
+    return messages.timeout;
   }
 
   if (error.status === undefined) {
-    return ERROR_MESSAGES.network;
+    return messages.network;
   }
 
   if (error.status >= 500) {
-    return ERROR_MESSAGES.server;
+    return messages.server;
   }
 
   const statusMessages: Partial<Record<number, string>> = {
-    400: ERROR_MESSAGES.badRequest,
-    401: ERROR_MESSAGES.unauthorized,
-    403: ERROR_MESSAGES.forbidden,
-    404: ERROR_MESSAGES.notFound,
-    408: ERROR_MESSAGES.timeout,
-    429: ERROR_MESSAGES.rateLimit,
-    409: ERROR_MESSAGES.conflict,
-    422: ERROR_MESSAGES.validation,
+    400: messages.badRequest,
+    401: messages.unauthorized,
+    403: messages.forbidden,
+    404: messages.notFound,
+    408: messages.timeout,
+    429: messages.rateLimit,
+    409: messages.conflict,
+    422: messages.validation,
   };
 
-  return statusMessages[error.status] ?? ERROR_MESSAGES.unexpected;
+  return statusMessages[error.status] ?? messages.unexpected;
 };
